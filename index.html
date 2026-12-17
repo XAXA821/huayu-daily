@@ -154,176 +154,161 @@ svg.mini{width:44px;height:auto;vertical-align:middle}.passage td.ic{width:1%;pa
 /* ================= 設定 ================= */
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwudpdxzQQIde83uCxUeRszUdR8OTKJMJL8kNd5rQBzl4Hs5c_OmGJag6UeV0DIuKOkmw/exec',
-  START_DATE: '2026-12-11',  // 第一天
+  START_DATE: '2026-12-18',  // 第一天
   SWITCH_HOUR: 6,            // 每天幾點換新內容（台灣時間）
-  LESSON: 'L2R'              // 後台成績表：「L2R 成績」
+  LESSON: 'L3D1'             // 後台成績表：「L3D1 成績」
 };
 const STUDENTS = ['丁福林','阮金芝','帕努奇','阿布杜拉','阮氏黎芳','麗蒂卡','宗雪山','卡拉杰','陳靖涵','高協和','林書妍','老師測試'];
 
-/* ================= 第二課生詞（對話一＋對話二＋短文） ================= */
-const VOCAB = [
- ['幾','jǐ','how many; which (number)'],['點','diǎn','o’clock'],['分','fēn','minute'],['現在','xiànzài','now'],
- ['早上','zǎoshàng','morning'],['上午','shàngwǔ','morning (before noon)'],['中午','zhōngwǔ','noon'],['下午','xiàwǔ','afternoon'],['晚上','wǎnshàng','evening; night'],
- ['今天','jīntiān','today'],['明天','míngtiān','tomorrow'],['昨天','zuótiān','yesterday'],['週末','zhōumò','weekend'],
- ['星期','xīngqí','week; day of the week'],['星期天','xīngqítiān','Sunday'],['月','yuè','month'],['號','hào','day of the month (spoken)'],
- ['有','yǒu','to have'],['沒','méi','not (have)'],['課','kè','class; lesson'],
- ['去','qù','to go'],['來','lái','to come'],['學校','xuéxiào','school'],['圖書館','túshūguǎn','library'],['上課','shàngkè','to go to class'],
- ['下課','xiàkè','to finish class'],['回家','huíjiā','to go home'],['家','jiā','home; family'],['爸爸','bàba','dad'],['媽媽','māma','mom'],
- ['要','yào','to want (to do)'],['啊','a','ah (surprise)'],['的','de','possessive particle (’s)'],
- ['生日','shēngrì','birthday'],['快樂','kuàilè','happy'],['沒問題','méi wèntí','no problem'],['明天見','míngtiān jiàn','see you tomorrow'],
- ['起床','qǐchuáng','to get up'],['睡覺','shuìjiào','to sleep; to go to bed'],['做飯','zuòfàn','to cook'],['做','zuò','to do; to make'],
- ['早飯','zǎofàn','breakfast'],['午飯','wǔfàn','lunch'],['晚飯','wǎnfàn','dinner'],['吃飯','chīfàn','to eat a meal'],['飯','fàn','meal; cooked rice'],
- ['歲','suì','years old'],['忙','máng','busy'],['累','lèi','tired']
-].map(([h,p,e])=>({h,p,e,l:'L2'}));
+/* ================= 生詞（字卡用） ================= */
+const WORDS = [
+ ['L3','買','mǎi','to buy'],['L3','禮物','lǐwù','gift'],['L3','想','xiǎng','would like to; to want to'],['L3','送','sòng','to give (as a gift)'],['L3','個','ge','measure word (general)'],
+ ['L3','看','kàn','to read; to look; to watch'],['L3','書','shū','book'],['L3','中文','Zhōngwén','Chinese (language)'],['L3','英文','Yīngwén','English (language)'],
+ ['L3','花','huā','flower'],['L3','蛋糕','dàngāo','cake'],['L3','蛋','dàn','egg'],['L3','大','dà','big'],['L3','小','xiǎo','small'],
+ ['L3','兩','liǎng','two (+ measure word)'],['L3','本','běn','measure word for books'],['L3','朵','duǒ','measure word for flowers'],['L3','一些','yìxiē','some'],
+ ['L2','生日','shēngrì','birthday'],['L2','明天','míngtiān','tomorrow'],['L2','星期','xīngqí','week; day of the week'],['L2','圖書館','túshūguǎn','library'],
+ ['L2','忙','máng','busy'],['L2','做飯','zuòfàn','to cook'],['L2','幾點','jǐ diǎn','what time'],['L2','回家','huíjiā','to go home'],
+ ['L2','週末','zhōumò','weekend'],['L2','要','yào','to want (to do)'],['L2','晚上','wǎnshàng','evening; night']
+].map(([l,h,p,e])=>({l,h,p,e}));
 
 /* 字卡上配圖 */
-const CARD_PIC = {起床:'bed:am',睡覺:'bed:pm',做飯:'pan',飯:'bowl',吃飯:'bowl',早飯:'clock:7:00:AM+bowl',午飯:'clock:12:00:PM+bowl',晚飯:'clock:7:00:PM+bowl',
-  忙:'todo',累:'battery',歲:'cake:20',生日:'cake',週末:'weekend',晚上:'moon',早上:'sun',學校:'school',圖書館:'books',回家:'house',家:'house'};
-
-/* ================= 第一課生詞（當天內容有出現的才放進字卡） ================= */
-const L1 = [
- ['新','xīn','new'],['同學','tóngxué','classmate'],['她','tā','she; her'],['誰','shéi','who'],['叫','jiào','to be called'],
- ['姓','xìng','to be surnamed'],['很','hěn','very'],['哪','nǎ','which'],['國','guó','country'],
- ['嗎','ma','question particle'],['日本','Rìběn','Japan'],['台灣','Táiwān','Taiwan'],['美國','Měiguó','the United States'],
- ['請問','qǐngwèn','excuse me; may I ask'],['什麼','shénme','what'],['名字','míngzi','name'],
- ['呢','ne','particle (What about …?)'],['印尼','Yìnní','Indonesia'],['喜歡','xǐhuān','to like'],
- ['朋友','péngyǒu','friend'],['吃','chī','to eat'],['喝','hē','to drink'],['謝謝','xièxie','thank you'],['不客氣','búkèqì','you’re welcome'],
- ['珍珠奶茶','zhēnzhūnǎichá','bubble tea']
-].map(([h,p,e])=>({h,p,e,l:'L1'}));
+const CARD_PIC = {買:'buy',禮物:'gift',想:'want',送:'give',個:'gift:1',看:'read',書:'book:zh:1',中文:'book:zh:1',英文:'book:en:1',花:'flower:1',蛋糕:'cake',蛋:'egg:1',
+  大:'size:big',小:'size:small',兩:'book:zh:2',本:'book:en:3',朵:'flower:3',一些:'flower:6',
+  生日:'cake',圖書館:'books',忙:'todo',做飯:'pan',回家:'house',週末:'weekend',晚上:'moon'};
 
 /* ================= 每天的內容 =================
+   cards：當天字卡（只放重點）　sents：句子字卡
    題目格式（每一部分都一樣）：
-   {p:英文指示, stem:題幹(中文), pic:題幹的圖, say:要唸的句子, ans:正確, w:[錯…], pics:true＝選項是圖}
+   {p:英文指示, stem:題幹(中文), pic:題幹的圖, say:要唸的句子, ans:正確, w:[錯…], pics:true＝選項是圖, l:第幾課}
    圖：clock:時:分:AM/PM　bed:am／bed:pm　bowl　pan　cake／cake:數字　battery　todo　weekend
-       cal:月:日　moon　sun　school　books　house　可用「+」並排，例如 clock:7:00:AM+bowl
+       cal:月:日　moon　sun　school　books　house
+       gift／gift:數量　book:zh:數量／book:en:數量　flower:數量　egg:數量　size:big／size:small　buy　give　want　read
+       可用「+」並排，例如 clock:7:00:AM+bowl
    order：{g, t:[詞塊], a:[可接受的答案], end}
-   reading：{text 或 table:{cap, rows:[[時間, 做什麼, 圖]]} 或 card:{title, lines}, qs:[題目…]}
+   reading：{text 或 table:{cap, rows:[[左, 右, 圖]]}, qs:[題目…]}
    listen：{text:短文(一個人唸), qs} 或 {qs:[每題各自有 say]} */
 const T='True', F='False';
 const DAYS = [
- /* Day 1：短文生詞（起床、睡覺）＋對話一 */
- { title:'L2 Reading Words (1) + Dialogue 1',
-   sents:[['我早上七點起床。','I get up at 7:00 a.m.'],['我晚上十一點睡覺。','I go to bed at 11:00 p.m.'],['你幾點起床？','What time do you get up?'],
-          ['你中午回家嗎？','Are you going home at noon?'],['我下午有課，中午不回家。','I have class in the afternoon. I’m not going home at noon.'],['你是哪國人？','What country are you from?']],
-   vocab:[{p:'Look and choose.',pic:'bed:am',ans:'起床',w:['睡覺','回家','上課']},
-          {p:'Look and choose.',pic:'bed:pm',ans:'睡覺',w:['起床','下課','去學校']},
-          {p:'Listen and choose the picture.',say:'晚上十點睡覺',pics:true,ans:'clock:10:00:PM',w:['clock:10:00:AM','clock:4:00:PM','clock:4:00:AM']},
-          {p:'Listen and choose the picture.',say:'早上六點三十分起床',pics:true,ans:'clock:6:30:AM',w:['clock:6:30:PM','clock:3:30:AM','clock:7:30:AM']}],
-   mc:[{p:'What time is it?',pic:'clock:7:00:AM',stem:'現在幾點？',ans:'早上七點',w:['晚上七點','中午七點','早上十二點']},
-       {p:'Choose the best answer.',stem:'「你中午回家嗎？」',ans:'不回家，我下午有課。',w:['我中午十二點。','我中午回家嗎。','我不中午回家。']},
-       {p:'Choose the best answer.',stem:'「你是哪國人？」',ans:'我是印尼人。',w:['我叫印尼人。','我很印尼人。','我是印尼。']}],
-   order:[{g:'Time + V',t:['我','早上','七點','起床'],a:['我早上七點起床','早上七點我起床'],end:'。'},
-          {g:'Dialogue 1',t:['你','今天','幾點','下課'],a:['你今天幾點下課','今天你幾點下課'],end:'？'}],
-   reading:{table:{cap:'安娜的星期五',rows:[['7:00 AM','起床','bed:am'],['9:00 AM','上課','school'],['12:00 PM','下課',''],['1:00 PM','去圖書館','books'],['11:00 PM','睡覺','bed:pm']]},
-     qs:[{p:'Read and answer.',stem:'安娜幾點起床？',ans:'早上七點',w:['晚上七點','早上九點','中午十二點']},
-         {p:'True or False?',stem:'安娜晚上十點睡覺。',ans:F,w:[T]}]},
-   listen:{qs:[{p:'Listen and choose the picture.',say:'我晚上十一點睡覺。',pics:true,ans:'clock:11:00:PM',w:['clock:11:00:AM','clock:1:00:PM','clock:7:00:PM']},
-               {p:'Listen and choose the best answer.',say:'你幾點起床？',ans:'我六點起床。',w:['我起床六點。','我晚上睡覺。','我很起床。']}]},
-   speak:{lines:['我早上沒有課，九點去圖書館。','我早上七點起床，晚上十一點睡覺。'],ask:'你早上幾點起床？晚上幾點睡覺？'} },
+ /* Day 1：L3 生詞①（1–5） */
+ { title:'L3 New Words (1) + L2 + L1',
+   cards:['買','禮物','想','送','個','生日','明天'],
+   sents:[['我想送她一個禮物。','I’d like to give her a gift.'],['明天是我媽媽的生日。','Tomorrow is my mom’s birthday.'],['她是誰？她是新同學。','Who is she? She is a new classmate.']],
+   vocab:[{l:3,p:'Look and choose.',pic:'gift',ans:'禮物',w:['早飯','圖書館','同學']},
+          {l:3,p:'Look and choose.',pic:'give',ans:'送',w:['吃','喝','做飯']},
+          {l:3,p:'Look and choose.',pic:'buy',ans:'買',w:['吃','睡覺','回家']},
+          {l:2,p:'Listen and choose the picture.',say:'生日',pics:true,ans:'cake',w:['bed:am','todo','school']}],
+   mc:[{l:3,p:'Choose the best answer.',stem:'「你想送朋友什麼？」',ans:'我想送她一個禮物。',w:['我是一個禮物。','我的朋友很禮物。','我想送什麼。']},
+       {l:3,p:'Choose the correct sentence.',ans:'我想送她一個禮物。',w:['我想送一個禮物她。','我送想她一個禮物。','一個禮物她我想送。']},
+       {l:1,p:'Choose the best answer.',stem:'「她是誰？」',ans:'她是新同學。',w:['她叫新同學。','她很新同學。','她是誰同學。']}],
+   order:[{l:3,g:'送 + person + thing',t:['我','想','送','媽媽','一個禮物'],a:['我想送媽媽一個禮物','媽媽想送我一個禮物'],end:'。'},
+          {l:2,g:'L2 · 的',t:['明天','是','我媽媽','的','生日'],a:['明天是我媽媽的生日','我媽媽的生日是明天'],end:'。'}],
+   reading:{text:'明天是宜文的生日。友美想送宜文一個禮物。她今天下午四點去買禮物。',
+     qs:[{l:2,p:'True or False?',stem:'今天是宜文的生日。',ans:F,w:[T]},
+         {l:2,p:'Read and answer.',stem:'友美幾點去買禮物？',ans:'下午四點',w:['上午四點','晚上六點','下午一點']}]},
+   listen:{qs:[{l:3,p:'Listen and choose the picture.',say:'我想買一個禮物。',pics:true,ans:'gift',w:['pan','school','bed:pm']},
+               {l:1,p:'Listen and choose the best answer.',say:'她叫什麼名字？',ans:'她叫友美。',w:['她姓名字。','她很友美。','她是日本人。']}]},
+   speak:{lines:['我想送她一個禮物。','明天是我媽媽的生日。'],ask:'你想送朋友什麼禮物？'} },
 
- /* Day 2：短文生詞（飯、早飯、午飯、晚飯、做飯）＋對話二 */
- { title:'L2 Reading Words (2) + Dialogue 2',
-   sents:[['我早上七點吃早飯。','I have breakfast at 7:00 a.m.'],['我中午十二點吃午飯。','I have lunch at 12:00.'],['媽媽晚上六點做飯。','Mom cooks at 6:00 p.m.'],
-          ['明天晚上六點來我家，好不好？','Come to my house at 6 p.m. tomorrow, OK?'],['好啊，沒問題。','Sure, no problem.'],['我很喜歡喝珍珠奶茶。','I really like bubble tea.']],
-   vocab:[{p:'Look and choose.',pic:'clock:7:00:AM+bowl',ans:'早飯',w:['午飯','晚飯','做飯']},
-          {p:'Look and choose.',pic:'clock:12:00:PM+bowl',ans:'午飯',w:['早飯','晚飯','睡覺']},
-          {p:'Look and choose.',pic:'pan',ans:'做飯',w:['吃飯','起床','睡覺']},
-          {p:'Listen and choose the picture.',say:'晚飯',pics:true,ans:'clock:7:00:PM+bowl',w:['clock:7:00:AM+bowl','clock:12:00:PM+bowl','pan']}],
-   mc:[{p:'What time is it?',pic:'clock:6:00:PM',stem:'現在幾點？',ans:'晚上六點',w:['早上六點','中午六點','上午六點']},
-       {p:'Choose the best answer.',stem:'「明天晚上六點來我家，好不好？」',ans:'好啊，沒問題。',w:['不客氣。','生日快樂。','我是六點。']},
-       {p:'Choose the correct sentence.',ans:'我很喜歡喝珍珠奶茶。',w:['我喝珍珠奶茶很喜歡。','我很喝喜歡珍珠奶茶。','喜歡我很喝珍珠奶茶。']}],
-   order:[{g:'Time + V',t:['媽媽','晚上','六點','做飯'],a:['媽媽晚上六點做飯','晚上六點媽媽做飯'],end:'。'},
-          {g:'Dialogue 2',t:['你們','明天','要不要','來','我家'],a:['你們明天要不要來我家','明天你們要不要來我家'],end:'？'}],
-   reading:{card:{title:'From: 宜文',lines:['明天是週末，','晚上六點來我家吃晚飯，','好不好？']},
-     qs:[{p:'Read and answer.',stem:'宜文要你幾點去她家？',ans:'晚上六點',w:['早上六點','中午十二點','晚上九點']},
-         {p:'True or False?',stem:'宜文要你去她家吃午飯。',ans:F,w:[T]}]},
-   listen:{qs:[{p:'Listen and choose the picture.',say:'我中午十二點吃午飯。',pics:true,ans:'clock:12:00:PM+bowl',w:['clock:2:00:PM+bowl','clock:7:00:AM+bowl','clock:7:00:PM+bowl']},
-               {p:'Listen and choose the best answer.',say:'你明天要不要來我家吃晚飯？',ans:'好啊，沒問題。',w:['我明天是晚飯。','不客氣。','我很晚飯。']}]},
-   speak:{lines:['明天晚上六點來我家，好不好？','媽媽晚上六點做飯，七點吃晚飯。'],ask:'你幾點吃早飯？幾點吃晚飯？'} },
+ /* Day 2：L3 生詞②（6–9、15、16） */
+ { title:'L3 New Words (2) + L2 + L1',
+   cards:['看','書','中文','英文','兩','本','星期','圖書館'],
+   sents:[['我想買兩本中文書。','I’d like to buy two Chinese books.'],['我星期六早上去圖書館。','I’m going to the library on Saturday morning.'],['你是哪國人？','What country are you from?']],
+   vocab:[{l:3,p:'Look and choose.',pic:'read',ans:'看書',w:['買書','做飯','睡覺']},
+          {l:3,p:'Look and choose.',pic:'book:zh:2',ans:'兩本中文書',w:['一本中文書','兩本英文書','三本中文書']},
+          {l:3,p:'Listen and choose the picture.',say:'三本英文書',pics:true,ans:'book:en:3',w:['book:en:2','book:zh:3','book:zh:2']},
+          {l:2,p:'Look and choose.',pic:'books',ans:'圖書館',w:['家','生日','早飯']}],
+   mc:[{l:3,p:'Choose the correct sentence.',ans:'我有兩本英文書。',w:['我有二本英文書。','我有兩英文書。','我有英文書兩本嗎。']},
+       {l:2,p:'Choose the best answer.',stem:'「今天星期幾？」',ans:'今天星期五。',w:['今天五點。','今天五月。','今天五號。']},
+       {l:1,p:'Choose the best answer.',stem:'「你是哪國人？」',ans:'我是印尼人。',w:['我叫印尼人。','我很印尼人。','我是哪國人。']}],
+   order:[{l:3,g:'Number + 本 + 書',t:['你','有','幾本','中文書'],a:['你有幾本中文書'],end:'？'},
+          {l:2,g:'L2 · Time + V',t:['我','星期六','早上','去','圖書館'],a:['我星期六早上去圖書館','星期六早上我去圖書館','星期六我早上去圖書館'],end:'。'}],
+   reading:{table:{cap:'宜文的書',rows:[['中文書','兩本','book:zh:2'],['英文書','四本','book:en:4']]},
+     qs:[{l:3,p:'Read and answer.',stem:'宜文有幾本中文書？',ans:'兩本',w:['一本','三本','四本']},
+         {l:3,p:'True or False?',stem:'宜文有五本英文書。',ans:F,w:[T]}]},
+   listen:{qs:[{l:2,p:'Listen and answer.',say:'我星期三下午去圖書館。',stem:'他星期幾去圖書館？',ans:'星期三',w:['星期四','星期六','星期一']},
+               {l:1,p:'Listen and choose the best answer.',say:'你喜歡喝什麼？',ans:'我喜歡喝茶。',w:['我喜歡吃水果。','我喝喜歡茶。','我是茶。']}]},
+   speak:{lines:['我想買兩本中文書。','我星期六早上去圖書館。'],ask:'你有幾本中文書？'} },
 
- /* Day 3：短文生詞（做、歲、忙、累）＋對話一＋對話二 */
- { title:'L2 Reading Words (3) + Dialogue 1 + 2',
-   sents:[['你幾歲？','How old are you?'],['我二十歲。','I’m twenty years old.'],['你今天忙不忙？','Are you busy today?'],['我今天很累。','I’m very tired today.'],
-          ['宜文的生日是九月二十三號。','Yiwen’s birthday is September 23rd.'],['你週末要做什麼？','What are you going to do on the weekend?'],['她是我的朋友。','She is my friend.']],
-   vocab:[{p:'Look and choose.',pic:'cake:20',ans:'二十歲',w:['二十號','二十點','二十分']},
-          {p:'Look and choose.',pic:'battery',ans:'累',w:['忙','快樂','漂亮']},
-          {p:'Look and choose.',pic:'todo',ans:'忙',w:['累','生日','起床']},
-          {p:'Listen and choose the picture.',say:'十九歲',pics:true,ans:'cake:19',w:['cake:9','cake:90','cake:17']}],
-   mc:[{p:'Choose the best answer.',stem:'「你今天忙不忙？」',ans:'我今天很忙。',w:['我今天忙不忙。','我很忙嗎。','我是忙。']},
-       {p:'Look and answer.',pic:'cal:9:23',stem:'宜文的生日是幾月幾號？',ans:'九月二十三號',w:['二十三月九號','九月十三號','三月二十九號']},
-       {p:'Choose the best answer.',stem:'「她是誰？」',ans:'她是我的朋友。',w:['她誰是我朋友。','她叫我朋友。','她姓我朋友。']}],
-   order:[{g:'A 不 A',t:['你','今天','累不累'],a:['你今天累不累','今天你累不累'],end:'？'},
-          {g:'有／沒有',t:['我','星期六','沒有','課'],a:['我星期六沒有課','星期六我沒有課'],end:'。'}],
-   reading:{table:{cap:'中明，二十歲',rows:[['星期一','有課','school'],['星期二','有課','school'],['星期三','有課','school'],['星期四','有課','school'],['星期五','有課','school'],['星期六','沒有課',''],['星期天','沒有課','']]},
-     qs:[{p:'Read and answer.',stem:'中明星期六有課嗎？',ans:'沒有課',w:['有課','上午有課','下午有課']},
-         {p:'Read and answer.',stem:'中明幾歲？',ans:'二十歲',w:['十二歲','二十號','十歲']}]},
-   listen:{qs:[{p:'Listen and choose the picture.',say:'我今天很累。',pics:true,ans:'battery',w:['todo','cake','bed:am']},
-               {p:'Listen and choose the best answer.',say:'你週末要做什麼？',ans:'我要去圖書館。',w:['我週末是圖書館。','我要週末。','我做週末。']}]},
-   speak:{lines:['明天是九月二十三號……啊！是妳的生日！','我今天很忙，很累。'],ask:'你幾歲？你今天忙不忙？'} },
+ /* Day 3：L3 生詞③（10–14、17、18） */
+ { title:'L3 New Words (3) + L2 + L1',
+   cards:['花','朵','一些','蛋糕','蛋','大','小','忙','做飯'],
+   sents:[['我要買大蛋糕，不要買小蛋糕。','I want to buy a big cake, not a small one.'],['我今天很忙，晚上不做飯。','I’m very busy today. I’m not cooking tonight.'],['我愛吃水果，愛喝珍珠奶茶。','I love eating fruit and drinking bubble tea.']],
+   vocab:[{l:3,p:'Look and choose.',pic:'flower:1',ans:'一朵花',w:['兩朵花','一個蛋','一本書']},
+          {l:3,p:'Look and choose.',pic:'egg:1',ans:'蛋',w:['蛋糕','花','書']},
+          {l:3,p:'Listen and choose the picture.',say:'小蛋糕',pics:true,ans:'size:small',w:['size:big','egg:1','flower:1']},
+          {l:2,p:'Look and choose.',pic:'pan',ans:'做飯',w:['睡覺','看書','起床']}],
+   mc:[{l:3,p:'Look and choose.',pic:'flower:6',ans:'一些花',w:['一朵花','一些書','一些蛋']},
+       {l:3,p:'Choose the correct sentence.',ans:'我要買大蛋糕，不要買小蛋糕。',w:['我要買蛋糕大，不要買蛋糕小。','我買要大蛋糕，不買要小蛋糕。','我要大買蛋糕，不要小買蛋糕。']},
+       {l:1,p:'Choose the best answer.',stem:'「你愛吃什麼？」',ans:'我愛吃水果。',w:['我愛喝水。','我吃愛水果。','我愛什麼。']}],
+   order:[{l:3,g:'Number + 朵 + 花',t:['他','想','買','三朵','花'],a:['他想買三朵花'],end:'。'},
+          {l:2,g:'L2 · 忙',t:['我','今天','很忙，','晚上不做飯'],a:['我今天很忙，晚上不做飯','今天我很忙，晚上不做飯'],end:'。'}],
+   reading:{text:'中明早上八點吃早飯。他吃兩個蛋、一個小蛋糕，喝茶。',
+     qs:[{l:3,p:'Read and answer.',stem:'中明吃幾個蛋？',ans:'兩個',w:['一個','三個','八個']},
+         {l:2,p:'True or False?',stem:'中明早上七點吃早飯。',ans:F,w:[T]}]},
+   listen:{qs:[{l:2,p:'Listen and choose the picture.',say:'我今天很忙。',pics:true,ans:'todo',w:['battery','cake','bed:pm']},
+               {l:1,p:'Listen and choose the best answer.',say:'你愛喝什麼？',ans:'我愛喝珍珠奶茶。',w:['我愛吃水果。','我是珍珠奶茶。','我喝愛珍珠奶茶。']}]},
+   speak:{lines:['我要買大蛋糕，不要買小蛋糕。','我今天很忙，晚上不做飯。'],ask:'你早飯喜歡吃什麼？'} },
 
- /* Day 4：短文〈友美做什麼？〉 */
- { title:'L2 Reading: Youmei’s Day',
-   sents:[['友美是學生，十九歲。','Youmei is a student. She is 19 years old.'],['她早上六點三十分起床，七點去學校，八點四十分上課；','She gets up at 6:30, goes to school at 7:00, and class starts at 8:40.'],
-          ['中午十二點下課、吃午飯；下午一點去圖書館；','At 12:00 class finishes and she has lunch. At 1:00 p.m. she goes to the library.'],
-          ['四點回家做飯，晚上六點吃飯，十點睡覺。','At 4:00 she goes home and cooks. She eats at 6:00 p.m. and goes to bed at 10:00.'],['友美很忙！','Youmei is very busy!'],['友美是哪國人？','What country is Youmei from?']],
-   vocab:[{p:'Listen and choose the picture.',say:'八點四十分上課',pics:true,ans:'clock:8:40:AM',w:['clock:4:40:PM','clock:8:14:AM','clock:9:40:AM']},
-          {p:'Listen and choose the picture.',say:'四點回家做飯',pics:true,ans:'clock:4:00:PM+pan',w:['clock:4:00:AM+pan','clock:10:00:PM+pan','clock:4:00:PM+bed:pm']},
-          {p:'Look and choose.',pic:'clock:10:00:PM+bed:pm',ans:'十點睡覺',w:['十點起床','四點睡覺','十點吃飯']},
-          {p:'Look and choose.',pic:'clock:6:00:PM+bowl',ans:'六點吃晚飯',w:['六點吃早飯','十二點吃午飯','六點起床']}],
-   mc:[{p:'What time is it?',pic:'clock:6:30:AM',stem:'現在幾點？',ans:'早上六點三十分',w:['晚上六點三十分','早上三點三十分','早上六點十三分']},
-       {p:'Which sentence is wrong?',ans:'友美回家四點。',w:['友美七點去學校。','友美中午吃午飯。','友美很忙。']},
-       {p:'Choose the best answer.',stem:'「友美是哪國人？」',ans:'她是日本人。',w:['她是十九歲。','她叫日本人。','她很日本人。']}],
-   order:[{g:'Time + V',t:['她','早上','六點三十分','起床'],a:['她早上六點三十分起床','早上六點三十分她起床'],end:'。'},
-          {g:'Reading',t:['她','四點','回家','做飯'],a:['她四點回家做飯','四點她回家做飯'],end:'。'}],
-   reading:{table:{cap:'友美的一天',rows:[['6:30 AM','起床','bed:am'],['7:00 AM','去學校','school'],['8:40 AM','上課',''],['12:00 PM','下課、吃午飯','bowl'],['1:00 PM','去圖書館','books'],['4:00 PM','回家做飯','pan'],['6:00 PM','吃飯','bowl'],['10:00 PM','睡覺','bed:pm']]},
-     qs:[{p:'True or False?',stem:'友美七點起床。',ans:F,w:[T]},
-         {p:'Read and answer.',stem:'友美下午幾點去圖書館？',ans:'一點',w:['四點','十二點','七點']}]},
-   listen:{text:'友美是學生，十九歲。她早上六點三十分起床，七點去學校，八點四十分上課；中午十二點下課、吃午飯；下午一點去圖書館；四點回家做飯，晚上六點吃飯，十點睡覺。友美很忙！',
-     qs:[{p:'Listen and answer.',stem:'友美幾歲？',ans:'十九歲',w:['九歲','十七歲','九十歲']},
-         {p:'Listen and answer.',stem:'友美幾點睡覺？',ans:'晚上十點',w:['晚上六點','晚上四點','早上十點']}]},
-   speak:{lines:['友美是學生，十九歲。她早上六點三十分起床，七點去學校。','四點回家做飯，晚上六點吃飯，十點睡覺。友美很忙！'],ask:'你早上幾點起床？幾點去學校？'} },
+ /* Day 4：複習①② */
+ { title:'L3 Words (1)(2) Review + L2 + L1',
+   cards:['買','送','看','書','兩','本','幾點','回家'],
+   sents:[['友美愛看書，我想送她兩本中文書。','Youmei loves reading. I’d like to give her two Chinese books.'],['你今天幾點回家？','What time are you going home today?'],['請問你叫什麼名字？','May I ask your name?']],
+   vocab:[{l:3,p:'Look and choose.',pic:'buy',ans:'買',w:['看','喝','起床']},
+          {l:3,p:'Look and choose.',pic:'give',ans:'送',w:['看','吃','睡覺']},
+          {l:3,p:'Listen and choose the picture.',say:'兩本中文書',pics:true,ans:'book:zh:2',w:['book:en:2','book:zh:1','book:zh:3']},
+          {l:2,p:'Look and choose.',pic:'house',ans:'回家',w:['去學校','去圖書館','上課']}],
+   mc:[{l:3,p:'Choose the best answer.',stem:'「你想買什麼書？」',ans:'我想買中文書。',w:['我想買水果。','我買想書。','我有兩本。']},
+       {l:2,p:'What time is it?',pic:'clock:5:30:PM',stem:'現在幾點？',ans:'下午五點三十分',w:['上午五點三十分','下午五點十三分','下午三點五十分']},
+       {l:1,p:'Choose the best answer.',stem:'「請問你叫什麼名字？」',ans:'我叫李中明。',w:['我姓李中明。','我是什麼名字。','我叫台灣人。']}],
+   order:[{l:3,g:'送 + person + thing',t:['我','想','送','她','兩本書'],a:['我想送她兩本書','她想送我兩本書'],end:'。'},
+          {l:2,g:'L2 · Time + V',t:['你','今天','幾點','回家'],a:['你今天幾點回家','今天你幾點回家'],end:'？'}],
+   reading:{text:'友美愛看書。她有五本中文書、兩本英文書。明天是友美的生日，宜文想送她一本英文書。',
+     qs:[{l:3,p:'Read and answer.',stem:'宜文想送友美什麼？',ans:'一本英文書',w:['兩本英文書','一本中文書','五本中文書']},
+         {l:3,p:'True or False?',stem:'友美很喜歡看書。',ans:T,w:[F]}]},
+   listen:{qs:[{l:2,p:'Listen and choose the picture.',say:'我晚上七點回家。',pics:true,ans:'clock:7:00:PM+house',w:['clock:7:00:AM+house','clock:10:00:PM+house','clock:7:00:PM+school']},
+               {l:1,p:'Listen and choose the best answer.',say:'他是哪國人？',ans:'他是台灣人。',w:['我是台灣人。','他叫台灣。','他很台灣人。']}]},
+   speak:{lines:['友美愛看書，我想送她兩本中文書。','你今天幾點回家？'],ask:'你的朋友叫什麼名字？他是哪國人？'} },
 
- /* Day 5：短文＋對話二 */
- { title:'L2 Reading + Dialogue 2',
-   sents:[['今天是星期五，明天是週末，你們要不要來我家？','Today is Friday. Tomorrow is the weekend. Do you want to come to my house?'],['宜文，生日快樂！','Happy birthday, Yiwen!'],
-          ['謝謝！','Thank you!'],['友美中午十二點吃午飯。','Youmei has lunch at 12:00.'],['我朋友的生日是五月十號。','My friend’s birthday is May 10th.']],
-   vocab:[{p:'Look and choose.',pic:'weekend',ans:'週末',w:['星期一','生日','晚上']},
-          {p:'Look and choose.',pic:'moon',ans:'晚上',w:['早上','中午','下午']},
-          {p:'Look and choose.',pic:'cake',ans:'生日快樂！',w:['沒問題！','明天見！','不客氣！']},
-          {p:'Listen and choose the picture.',say:'明天晚上七點',pics:true,ans:'clock:7:00:PM',w:['clock:7:00:AM','clock:10:00:PM','clock:1:00:PM']}],
-   mc:[{p:'What time is it?',pic:'clock:1:00:PM',stem:'現在幾點？',ans:'下午一點',w:['上午一點','晚上一點','早上一點']},
-       {p:'Choose the best answer.',stem:'「宜文，生日快樂！」',ans:'謝謝！',w:['不客氣！','沒問題！','明天見！']},
-       {p:'Choose the correct sentence.',ans:'我朋友的生日是五月十號。',w:['我朋友生日的是五月十號。','我的朋友是生日五月十號。','的我朋友生日是五月十號。']}],
-   order:[{g:'Dialogue 2',t:['明天','晚上','六點','來我家，','好不好'],a:['明天晚上六點來我家，好不好'],end:'？'},
-          {g:'Reading',t:['友美','中午','十二點','吃午飯'],a:['友美中午十二點吃午飯','中午十二點友美吃午飯'],end:'。'}],
-   reading:{table:{cap:'友美',rows:[['星期五','上課','school'],['星期六','宜文的生日，晚上六點去宜文家','cake'],['星期天','沒有課','']]},
-     qs:[{p:'Read and answer.',stem:'友美星期六幾點去宜文家？',ans:'晚上六點',w:['早上六點','下午一點','晚上十點']},
-         {p:'True or False?',stem:'星期六是宜文的生日。',ans:T,w:[F]}]},
-   listen:{text:'我是宜文。今天是星期五，明天是週末，是我的生日。晚上六點，我的朋友來我家吃晚飯。',
-     qs:[{p:'Listen and answer.',stem:'宜文的生日是星期幾？',ans:'星期六',w:['星期五','星期天','星期一']},
-         {p:'Listen and answer.',stem:'朋友幾點來宜文家？',ans:'晚上六點',w:['早上六點','中午十二點','下午四點']}]},
-   speak:{lines:['今天是星期五，明天是週末，你們要不要來我家？','宜文，生日快樂！'],ask:'你的生日是幾月幾號？你週末要做什麼？'} },
+ /* Day 5：複習③ */
+ { title:'L3 Words (3) Review + L2 + L1',
+   cards:['花','朵','一些','大','小','蛋糕','週末','要'],
+   sents:[['我想送媽媽一些花。','I’d like to give my mom some flowers.'],['你週末要不要來我家？','Do you want to come to my house on the weekend?'],['你喜歡台灣嗎？','Do you like Taiwan?']],
+   vocab:[{l:3,p:'Look and choose.',pic:'flower:3',ans:'三朵花',w:['一朵花','三本書','三個蛋']},
+          {l:3,p:'Look and choose.',pic:'size:big',ans:'大蛋糕',w:['小蛋糕','大花','小花']},
+          {l:3,p:'Listen and choose the picture.',say:'一些花',pics:true,ans:'flower:6',w:['flower:1','egg:6','gift:3']},
+          {l:2,p:'Look and choose.',pic:'weekend',ans:'週末',w:['星期一','生日','晚上']}],
+   mc:[{l:3,p:'Choose the correct sentence.',ans:'我想送媽媽一些花。',w:['我想送一些花媽媽。','我送想媽媽一些花。','我一些花想送媽媽。']},
+       {l:2,p:'Choose the best answer.',stem:'「你週末要不要來我家？」',ans:'好啊，沒問題。',w:['不客氣。','我週末是你家。','我要不要來。']},
+       {l:1,p:'Choose the best answer.',stem:'「你喜歡台灣嗎？」',ans:'我很喜歡台灣。',w:['我很台灣。','我喜歡嗎。','我是台灣。']}],
+   order:[{l:3,g:'Number + 個 + N',t:['宜文','想','買','一個','大蛋糕'],a:['宜文想買一個大蛋糕'],end:'。'},
+          {l:2,g:'L2 · 要',t:['你','週末','要','做什麼'],a:['你週末要做什麼','週末你要做什麼'],end:'？'}],
+   reading:{table:{cap:'友美要買什麼？',rows:[['花','五朵','flower:5'],['蛋','十個','egg:10'],['小蛋糕','兩個','size:small']]},
+     qs:[{l:3,p:'Read and answer.',stem:'友美要買幾朵花？',ans:'五朵',w:['兩朵','三朵','十朵']},
+         {l:3,p:'True or False?',stem:'友美要買兩個大蛋糕。',ans:F,w:[T]}]},
+   listen:{qs:[{l:2,p:'Listen and answer.',say:'我週末要去朋友家。',stem:'他週末要做什麼？',ans:'去朋友家',w:['去圖書館','去學校','回家做飯']},
+               {l:1,p:'Listen and choose the best answer.',say:'你喜歡吃水果嗎？',ans:'我很喜歡吃水果。',w:['我喜歡喝茶。','我是水果。','我吃喜歡水果。']}]},
+   speak:{lines:['我想送媽媽一些花。','你週末要不要來我家？'],ask:'你有幾個台灣朋友？'} },
 
- /* Day 6：第二課綜合 */
- { title:'L2 Review',
-   sents:[['你幾點下課？','What time do you finish class?'],['我四點四十分下課。','I finish class at 4:40.'],['你明天要不要來我家？','Do you want to come to my house tomorrow?'],
-          ['你今天忙不忙？','Are you busy today?'],['她早上六點三十分起床，七點去學校。','She gets up at 6:30 and goes to school at 7:00.'],['請問，你姓什麼？','Excuse me, what’s your surname?']],
-   vocab:[{p:'Look and choose.',pic:'school',ans:'學校',w:['圖書館','家','課']},
-          {p:'Look and choose.',pic:'books',ans:'圖書館',w:['學校','家','生日']},
-          {p:'Look and choose.',pic:'house',ans:'回家',w:['去學校','上課','起床']},
-          {p:'Listen and choose the picture.',say:'早上九點去圖書館',pics:true,ans:'clock:9:00:AM+books',w:['clock:9:00:PM+books','clock:10:00:AM+books','clock:9:00:AM+school']}],
-   mc:[{p:'What time is it?',pic:'clock:4:40:PM',stem:'現在幾點？',ans:'下午四點四十分',w:['上午四點四十分','下午四點十四分','早上四點四十分']},
-       {p:'Choose the correct sentence.',ans:'你明天要不要來我家？',w:['你明天要不要來我家嗎？','你明天要來不要我家？','你要明天不要來我家？']},
-       {p:'Choose the best answer.',stem:'「請問，你姓什麼？」',ans:'我姓陳。',w:['我叫姓陳。','我是什麼。','我姓陳美美。']}],
-   order:[{g:'A 不 A',t:['你','今天','忙不忙'],a:['你今天忙不忙','今天你忙不忙'],end:'？'},
-          {g:'Time + V',t:['我','星期一','早上','九點','去圖書館'],a:['我星期一早上九點去圖書館','星期一早上九點我去圖書館'],end:'。'}],
-   reading:{table:{cap:'阮金芝的星期三',rows:[['7:30 AM','起床','bed:am'],['8:00 AM','吃早飯','bowl'],['10:00 AM','上課','school'],['12:00 PM','吃午飯','bowl'],['6:00 PM','做飯','pan'],['11:00 PM','睡覺','bed:pm']]},
-     qs:[{p:'Read and answer.',stem:'阮金芝幾點上課？',ans:'上午十點',w:['早上八點','中午十二點','晚上十點']},
-         {p:'True or False?',stem:'阮金芝晚上十一點睡覺。',ans:T,w:[F]}]},
-   listen:{text:'我是帕努奇。我今天早上八點起床，九點去學校。下午四點四十分下課。我晚上很累，十點睡覺。',
-     qs:[{p:'Listen and answer.',stem:'帕努奇幾點下課？',ans:'下午四點四十分',w:['下午四點十四分','上午九點','晚上十點']},
-         {p:'Listen and answer.',stem:'帕努奇幾點睡覺？',ans:'晚上十點',w:['早上八點','晚上四點','早上十點']}]},
-   speak:{lines:['你幾點下課？我四點四十分下課。','她早上六點三十分起床，七點去學校。'],ask:'請說說你的一天：你幾點起床？幾點去學校？幾點睡覺？'} }
+ /* Day 6：L1～L3 總複習 */
+ { title:'L1–L3 Review',
+   cards:['想','禮物','個','中文','英文','蛋','生日','晚上'],
+   sents:[['明天是他的生日，我想買一個大蛋糕。','Tomorrow is his birthday. I’d like to buy a big cake.'],['我晚上六點回家吃飯。','I’m going home to eat at 6:00 p.m.'],['我是印尼人，你呢？','I’m Indonesian. And you?']],
+   vocab:[{l:3,p:'Look and choose.',pic:'gift:3',ans:'三個禮物',w:['兩個禮物','三本書','三朵花']},
+          {l:3,p:'Look and choose.',pic:'egg:2',ans:'兩個蛋',w:['三個蛋','兩個蛋糕','兩朵花']},
+          {l:2,p:'Look and choose.',pic:'moon',ans:'晚上',w:['早上','中午','下午']},
+          {l:2,p:'Listen and choose the picture.',say:'我的生日是九月十號。',pics:true,ans:'cal:9:10',w:['cal:10:9','cal:9:20','cal:6:10']}],
+   mc:[{l:3,p:'Choose the correct sentence.',ans:'你有幾本英文書？',w:['你有幾本英文書嗎？','你有幾英文書？','你幾本有英文書？']},
+       {l:2,p:'Choose the best answer.',stem:'「你的生日是幾月幾號？」',ans:'五月二十號。',w:['星期五。','二十歲。','五點二十分。']},
+       {l:1,p:'Choose the best answer.',stem:'「我是印尼人，你呢？」',ans:'我是台灣人。',w:['你是印尼人。','我呢台灣人。','我叫什麼名字。']}],
+   order:[{l:3,g:'送 + person + thing',t:['我','想','送','他','一本','英文書'],a:['我想送他一本英文書','他想送我一本英文書'],end:'。'},
+          {l:2,g:'L2 · Time + V',t:['我','晚上','六點','回家','吃飯'],a:['我晚上六點回家吃飯','晚上六點我回家吃飯'],end:'。'}],
+   reading:{text:'大家好！我叫安娜，我是美國人。星期六是我朋友的生日，我想送她兩本中文書。',
+     qs:[{l:1,p:'Read and answer.',stem:'安娜是哪國人？',ans:'美國人',w:['台灣人','日本人','印尼人']},
+         {l:3,p:'Read and answer.',stem:'安娜想送朋友什麼？',ans:'兩本中文書',w:['兩本英文書','一本中文書','兩個蛋糕']}]},
+   listen:{text:'大家好！我姓王，叫宜文。明天是中明的生日，我想送他一個大蛋糕。我明天晚上七點去中明家。',
+     qs:[{l:1,p:'Listen and answer.',stem:'她叫什麼名字？',ans:'王宜文',w:['李宜文','王中明','王友美']},
+         {l:2,p:'Listen and answer.',stem:'她幾點去中明家？',ans:'晚上七點',w:['早上七點','晚上十點','下午一點']}]},
+   speak:{lines:['明天是他的生日，我想買一個大蛋糕。','我晚上六點回家吃飯。'],ask:'你的生日是幾月幾號？你喜歡什麼禮物？'} }
 ];
 
 /* ================= 圖（畫在網站裡，不用圖檔） ================= */
@@ -360,6 +345,26 @@ function iconArt(kind,ox,arg){
     case 'cake':{const n=arg;const candles=n?'':`<rect x="${X(96)}" y="40" width="8" height="26" fill="#F49AC1"/><path d="M${X(100)} 26 q8 10 0 14 q-8 -4 0 -14" fill="#F7B731"/>`;
       return g(candles+`<rect x="${X(40)}" y="66" width="120" height="44" rx="8" fill="#F7C6D9"/><rect x="${X(28)}" y="108" width="144" height="58" rx="8" fill="#F49AC1"/><rect x="${X(18)}" y="164" width="164" height="12" rx="6" fill="#ddd"/>`+
         (n?`<text x="${X(100)}" y="152" text-anchor="middle" font-size="40" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">${n}</text>`:`<circle cx="${X(70)}" cy="138" r="7" fill="#fff"/><circle cx="${X(100)}" cy="138" r="7" fill="#fff"/><circle cx="${X(130)}" cy="138" r="7" fill="#fff"/>`));}
+    case 'gift':case 'egg':case 'flower':case 'book':{
+      const n=+(kind==='book'?(arg||'zh:1').split(':')[1]:(arg||1)), zh=(arg||'').startsWith('zh');
+      const cols=n<=1?1:n<=4?2:n<=6?3:4, rows=Math.ceil(n/cols), cw=184/cols, ch=200/rows, k=Math.min(cw,ch)/(n<=1?150:108);
+      const one={
+        gift:`<rect x="-40" y="-18" width="80" height="62" rx="5" fill="#4A90C8"/><rect x="-46" y="-34" width="92" height="20" rx="4" fill="#3A78AE"/><rect x="-7" y="-34" width="14" height="78" fill="#F7B731"/><path d="M0 -34 C-34 -70 -44 -32 0 -34 C34 -70 44 -32 0 -34" fill="none" stroke="#F7B731" stroke-width="8"/>`,
+        egg:`<path d="M0 -46 C24 -46 36 -8 36 12 A36 34 0 0 1 -36 12 C-36 -8 -24 -46 0 -46 Z" fill="#F3D2A8" stroke="#C99A62" stroke-width="3"/><ellipse cx="-12" cy="-12" rx="6" ry="11" fill="#fff" opacity=".6"/>`,
+        flower:`<line x1="0" y1="0" x2="0" y2="50" stroke="#2E9E6B" stroke-width="6" stroke-linecap="round"/><path d="M0 34 Q22 14 28 30 Q16 42 0 34" fill="#2E9E6B"/>`+[0,72,144,216,288].map(d=>`<ellipse cx="0" cy="-32" rx="13" ry="17" fill="#F06A8A" transform="rotate(${d} 0 -13)"/>`).join('')+`<circle cx="0" cy="-13" r="10" fill="#F7B731"/>`,
+        book:`<rect x="-34" y="-46" width="68" height="92" rx="5" fill="${zh?'#E03C31':'#4A90C8'}"/><rect x="-34" y="-46" width="10" height="92" rx="4" fill="${zh?'#A82A22':'#2F6A99'}"/><rect x="-18" y="-26" width="46" height="30" rx="3" fill="#fff"/><text x="5" y="-5" text-anchor="middle" font-size="${zh?20:18}" font-weight="800" fill="${INKC}" font-family="system-ui,sans-serif">${zh?'中文':'ABC'}</text>`
+      }[kind];
+      let s='';
+      for(let i=0;i<n;i++){const r=Math.floor(i/cols),inRow=r===rows-1?n-cols*(rows-1):cols,c=i%cols;
+        const x=100+(c-(inRow-1)/2)*cw, y=110+(r-(rows-1)/2)*ch;s+=`<g transform="translate(${X(x)} ${y}) scale(${k})">${one}</g>`}
+      return g(s);}
+    case 'size':{const cake=(x,y,k)=>`<g transform="translate(${X(x)} ${y}) scale(${k})"><rect x="-3" y="-74" width="6" height="20" fill="#4A90C8"/><path d="M0 -88 q7 9 0 14 q-7 -5 0 -14" fill="#F7B731"/><rect x="-36" y="-54" width="72" height="28" rx="6" fill="#F7C6D9"/><rect x="-46" y="-28" width="92" height="36" rx="6" fill="#F49AC1"/><rect x="-54" y="6" width="108" height="8" rx="4" fill="#bbb"/></g>`;
+      const big=arg==='big';return g(cake(68,150,1.06)+cake(160,150,.46)+(big?`<ellipse cx="${X(68)}" cy="112" rx="64" ry="76" fill="none" stroke="#C0392B" stroke-width="5"/>`:`<circle cx="${X(160)}" cy="134" r="34" fill="none" stroke="#C0392B" stroke-width="5"/>`));}
+    case 'buy':return g(`<path d="M${X(38)} 92 H${X(162)} L${X(172)} 190 H${X(28)} Z" fill="#2E9E6B"/><path d="M${X(70)} 92 C${X(70)} 34 ${X(130)} 34 ${X(130)} 92" fill="none" stroke="#1F6E4A" stroke-width="8"/><circle cx="${X(100)}" cy="142" r="30" fill="#F7B731"/><text x="${X(100)}" y="156" text-anchor="middle" font-size="40" font-weight="800" fill="#7A5200" font-family="system-ui,sans-serif">$</text>`);
+    case 'give':{const person=(x,c)=>`<circle cx="${X(x)}" cy="66" r="20" fill="#F3C9A0"/><path d="M${X(x-26)} 180 V120 Q${X(x-26)} 92 ${X(x)} 92 Q${X(x+26)} 92 ${X(x+26)} 120 V180 Z" fill="${c}"/>`;
+      return g(person(34,'#4A90C8')+person(166,'#E07A31')+`<line x1="${X(50)}" y1="122" x2="${X(80)}" y2="132" stroke="#F3C9A0" stroke-width="9" stroke-linecap="round"/><rect x="${X(80)}" y="106" width="34" height="30" rx="3" fill="#E03C31"/><rect x="${X(94)}" y="106" width="6" height="30" fill="#F7B731"/><path d="M${X(97)} 106 C${X(80)} 88 ${X(76)} 106 ${X(97)} 106 C${X(114)} 88 ${X(118)} 106 ${X(97)} 106" fill="none" stroke="#F7B731" stroke-width="4"/><path d="M${X(72)} 60 H${X(122)} M${X(110)} 48 L${X(124)} 60 L${X(110)} 72" fill="none" stroke="${INKC}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`);}
+    case 'want':return g(`<circle cx="${X(52)}" cy="126" r="26" fill="#F3C9A0"/><path d="M${X(16)} 212 Q${X(16)} 160 ${X(52)} 160 Q${X(88)} 160 ${X(88)} 212 Z" fill="#4A90C8"/><circle cx="${X(82)}" cy="104" r="5" fill="#fff" stroke="#9AA" stroke-width="3"/><circle cx="${X(94)}" cy="90" r="8" fill="#fff" stroke="#9AA" stroke-width="3"/><ellipse cx="${X(132)}" cy="54" rx="58" ry="42" fill="#fff" stroke="#9AA" stroke-width="4"/><rect x="${X(114)}" y="48" width="38" height="30" rx="3" fill="#E03C31"/><rect x="${X(130)}" y="48" width="6" height="30" fill="#F7B731"/><path d="M${X(133)} 48 C${X(112)} 26 ${X(108)} 48 ${X(133)} 48 C${X(154)} 26 ${X(158)} 48 ${X(133)} 48" fill="none" stroke="#F7B731" stroke-width="5"/>`);
+    case 'read':return g(`<circle cx="${X(100)}" cy="62" r="34" fill="#F3C9A0"/><path d="M${X(66)} 58 Q${X(70)} 22 ${X(100)} 24 Q${X(130)} 22 ${X(134)} 58 Q${X(118)} 42 ${X(100)} 44 Q${X(82)} 42 ${X(66)} 58" fill="#4B3527"/><circle cx="${X(88)}" cy="68" r="3.5" fill="${INKC}"/><circle cx="${X(112)}" cy="68" r="3.5" fill="${INKC}"/><path d="M${X(38)} 200 Q${X(38)} 102 ${X(100)} 102 Q${X(162)} 102 ${X(162)} 200 Z" fill="#2E9E6B"/><path d="M${X(100)} 128 L${X(40)} 112 V176 L${X(100)} 192 L${X(160)} 176 V112 Z" fill="#E03C31"/><path d="M${X(100)} 128 V192" stroke="#A82A22" stroke-width="4"/><circle cx="${X(40)}" cy="150" r="9" fill="#F3C9A0"/><circle cx="${X(160)}" cy="150" r="9" fill="#F3C9A0"/>`);
     case 'battery':return g(`<rect x="${X(30)}" y="70" width="128" height="72" rx="10" fill="none" stroke="${INKC}" stroke-width="7"/><rect x="${X(158)}" y="92" width="14" height="28" rx="3" fill="${INKC}"/><rect x="${X(40)}" y="80" width="22" height="52" rx="4" fill="#E03C31"/>`);
     case 'todo':return g(`<rect x="${X(46)}" y="22" width="108" height="176" rx="10" fill="#fff" stroke="${INKC}" stroke-width="4"/><rect x="${X(78)}" y="12" width="44" height="20" rx="6" fill="${INKC}"/>`+
       [0,1,2,3,4,5].map(i=>`<rect x="${X(60)}" y="${46+i*24}" width="14" height="14" rx="3" fill="none" stroke="${INKC}" stroke-width="2.5"/><line x1="${X(82)}" y1="${53+i*24}" x2="${X(140)}" y2="${53+i*24}" stroke="#9AA" stroke-width="4" stroke-linecap="round"/>`).join(''));
@@ -409,29 +414,8 @@ function dayIndexNow(){
 const PREVIEW = !CONFIG.API_URL || location.hash==='#preview';
 const TEST = !PREVIEW && location.hash==='#test';
 
-/* 當天字卡：找出當天內容裡出現的第二課、第一課生詞（長的詞先找） */
-const ALLW = VOCAB.concat(L1).slice().sort((a,b)=>b.h.length-a.h.length);
-function dayText(D){
-  const parts=[];
-  const add=x=>{['stem','say','ans'].forEach(k=>{if(x[k]&&!/^(clock|bed|bowl|pan|cake|battery|todo|weekend|cal|moon|sun|school|books|house)/.test(x[k]))parts.push(x[k])})};
-  D.vocab.forEach(add);D.mc.forEach(add);
-  D.order.forEach(o=>parts.push(o.a[0]));
-  const R=D.reading;
-  if(R.text)parts.push(R.text);
-  if(R.table)R.table.rows.forEach(r=>parts.push(r[1]));
-  if(R.card)parts.push(...R.card.lines);
-  R.qs.forEach(add);
-  if(D.listen.text)parts.push(D.listen.text);
-  D.listen.qs.forEach(add);
-  parts.push(...D.speak.lines,D.speak.ask);
-  D.sents.forEach(x=>parts.push(x[0]));
-  return parts.join('｜');
-}
-function cardWords(dayIdx){
-  let t=dayText(DAYS[dayIdx]);const hit=new Set();
-  for(const w of ALLW){if(t.includes(w.h)){hit.add(w);t=t.split(w.h).join('\u0000')}}
-  return VOCAB.filter(w=>hit.has(w)).concat(L1.filter(w=>hit.has(w)));
-}
+/* 當天字卡：只放當天的重點詞（DAYS 的 cards） */
+function cardWords(dayIdx){return DAYS[dayIdx].cards.map(h=>WORDS.find(w=>w.h===h))}
 
 let voice=null;
 function pickVoice(){const vs=speechSynthesis.getVoices();voice=vs.find(v=>/zh[-_]TW/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}
@@ -507,7 +491,7 @@ function renderCards(){
     const setBtns=`<div class="grp"><button class="chip ${set==='w'?'on':''}" data-set="w" type="button">Words</button><button class="chip ${set==='s'?'on':''}" data-set="s" type="button">Sentences</button></div>`;
     let body;
     if(mode==='card'){
-      const tag=w.l==='L1'?`<span class="tag" style="position:absolute;top:12px;left:12px">L1</span>`:'';
+      const tag=w.l?`<span class="tag" style="position:absolute;top:12px;left:12px">${w.l}</span>`:'';
       body=`<div class="count">Card ${i+1} of ${order.length}</div>
       <div class="flip" id="flip"><div class="flip-inner">
         <div class="face front">${tag}<button class="c-say" type="button" data-say>🔊</button>${(!w.s&&CARD_PIC[w.h])?pic(CARD_PIC[w.h],'c-pic'):''}<div class="c-han${w.s?' s':''}">${esc(w.h)}</div><div class="c-hint">Tap to flip</div></div>
@@ -515,7 +499,7 @@ function renderCards(){
       </div></div>
       <div class="row2"><button class="btn ghost" id="pv" type="button" ${i===0?'disabled':''}>← Back</button><button class="btn ghost" id="nx" type="button" ${i===order.length-1?'disabled':''}>Next →</button></div>`;
     }else{
-      body=`<div class="count">${order.length} ${set==='w'?'words':'sentences'}</div><div class="panel" style="padding:8px 14px"><table class="vlist">${order.map((v,k)=>`<tr><td class="h${v.s?' s':''}">${esc(v.h)}${v.l==='L1'?` <span class="tag">L1</span>`:''}</td><td>${v.p?`<div class="p">${esc(v.p)}</div>`:''}<div class="e">${esc(v.e)}</div></td><td style="text-align:right"><button type="button" data-k="${k}">🔊</button></td></tr>`).join('')}</table></div>`;
+      body=`<div class="count">${order.length} ${set==='w'?'words':'sentences'}</div><div class="panel" style="padding:8px 14px"><table class="vlist">${order.map((v,k)=>`<tr><td class="h${v.s?' s':''}">${esc(v.h)}${v.l?` <span class="tag">${v.l}</span>`:''}</td><td>${v.p?`<div class="p">${esc(v.p)}</div>`:''}<div class="e">${esc(v.e)}</div></td><td style="text-align:right"><button type="button" data-k="${k}">🔊</button></td></tr>`).join('')}</table></div>`;
     }
     app.innerHTML=`<h1>Flashcards</h1><p class="sub">Review today’s words and sentences. This part is not scored.</p>
     <div class="cardbar">${setBtns}<div class="grp"><button class="chip" id="shf" type="button">Shuffle</button><button class="chip" id="mode" type="button">${mode==='card'?'List':'Cards'}</button></div></div>
@@ -562,6 +546,7 @@ function runQuiz(step,qs){
   let i=0;
   const next=()=>{i++;if(i<qs.length)draw();else if(step<4)runQuiz(step+1,sectionQs(step+1));else renderSpeak()};
   function draw(){
+    window.scrollTo(0,0);
     const it=qs[i];
     let head=`<h1>${STEP_NAMES[step]}</h1><div class="count">Question ${i+1} of ${qs.length}</div>`;
     if(it.reading)head+=readingHTML(it.reading);
@@ -616,6 +601,7 @@ function runQuiz(step,qs){
 
 /* ================= 6. 錄音：朗讀 2 句＋回答 1 題 ================= */
 function renderSpeak(){
+  window.scrollTo(0,0);
   S.step=5;header();
   const sp=DAYS[S.day].speak;
   const items=sp.lines.map((l,k)=>({id:'read'+(k+1),label:`Read aloud ${k+1}`,text:l})).concat([{id:'answer',label:'Answer in Chinese',text:sp.ask,ask:true}]);
