@@ -154,9 +154,9 @@ svg.mini{width:44px;height:auto;vertical-align:middle}.passage td.ic{width:1%;pa
 /* ================= 設定 ================= */
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwudpdxzQQIde83uCxUeRszUdR8OTKJMJL8kNd5rQBzl4Hs5c_OmGJag6UeV0DIuKOkmw/exec',
-  START_DATE: '2026-12-18',  // 第一天
+  START_DATE: '2026-12-25',  // 第一天
   SWITCH_HOUR: 6,            // 每天幾點換新內容（台灣時間）
-  LESSON: 'L3D1'             // 後台成績表：「L3D1 成績」
+  LESSON: 'L3Text'           // 後台成績表：「L3Text 成績」
 };
 const STUDENTS = ['丁福林','阮金芝','帕努奇','阿布杜拉','阮氏黎芳','麗蒂卡','宗雪山','卡拉杰','陳靖涵','高協和','林書妍','老師測試'];
 
@@ -166,6 +166,8 @@ const WORDS = [
  ['L3','看','kàn','to read; to look; to watch'],['L3','書','shū','book'],['L3','中文','Zhōngwén','Chinese (language)'],['L3','英文','Yīngwén','English (language)'],
  ['L3','花','huā','flower'],['L3','蛋糕','dàngāo','cake'],['L3','蛋','dàn','egg'],['L3','大','dà','big'],['L3','小','xiǎo','small'],
  ['L3','兩','liǎng','two (+ measure word)'],['L3','本','běn','measure word for books'],['L3','朵','duǒ','measure word for flowers'],['L3','一些','yìxiē','some'],
+ ['L3','和','hé / hàn','and; with'],['L3','一起','yìqǐ','together'],['L3','啊','a','(sentence ending, friendly tone)'],
+ ['L1','什麼','shénme','what'],['L1','愛','ài','to love'],['L2','去','qù','to go'],['L2','好不好','hǎo bù hǎo','okay? (asking someone to agree)'],['L2','沒問題','méi wèntí','no problem'],
  ['L2','生日','shēngrì','birthday'],['L2','明天','míngtiān','tomorrow'],['L2','星期','xīngqí','week; day of the week'],['L2','圖書館','túshūguǎn','library'],
  ['L2','忙','máng','busy'],['L2','做飯','zuòfàn','to cook'],['L2','幾點','jǐ diǎn','what time'],['L2','回家','huíjiā','to go home'],
  ['L2','週末','zhōumò','weekend'],['L2','要','yào','to want (to do)'],['L2','晚上','wǎnshàng','evening; night']
@@ -173,7 +175,7 @@ const WORDS = [
 
 /* 字卡上配圖 */
 const CARD_PIC = {買:'buy',禮物:'gift',想:'want',送:'give',個:'gift:1',看:'read',書:'book:zh:1',中文:'book:zh:1',英文:'book:en:1',花:'flower:1',蛋糕:'cake',蛋:'egg:1',
-  大:'size:big',小:'size:small',兩:'book:zh:2',本:'book:en:3',朵:'flower:3',一些:'flower:6',
+  大:'size:big',小:'size:small',兩:'book:zh:2',本:'book:en:3',朵:'flower:3',一些:'flower:6',一起:'together',和:'flower:1+egg:1',
   生日:'cake',圖書館:'books',忙:'todo',做飯:'pan',回家:'house',週末:'weekend',晚上:'moon'};
 
 /* ================= 每天的內容 =================
@@ -182,133 +184,120 @@ const CARD_PIC = {買:'buy',禮物:'gift',想:'want',送:'give',個:'gift:1',看
    {p:英文指示, stem:題幹(中文), pic:題幹的圖, say:要唸的句子, ans:正確, w:[錯…], pics:true＝選項是圖, l:第幾課}
    圖：clock:時:分:AM/PM　bed:am／bed:pm　bowl　pan　cake／cake:數字　battery　todo　weekend
        cal:月:日　moon　sun　school　books　house
-       gift／gift:數量　book:zh:數量／book:en:數量　flower:數量　egg:數量　size:big／size:small　buy　give　want　read
+       gift／gift:數量　book:zh:數量／book:en:數量　flower:數量　egg:數量　size:big／size:small　together　buy　give　want　read
        可用「+」並排，例如 clock:7:00:AM+bowl
    order：{g, t:[詞塊], a:[可接受的答案], end}
    reading：{text 或 table:{cap, rows:[[左, 右, 圖]]}, qs:[題目…]}
    listen：{text:短文(一個人唸), qs} 或 {qs:[每題各自有 say]} */
 const T='True', F='False';
 const DAYS = [
- /* Day 1：L3 生詞①（1–5） */
- { title:'L3 New Words (1) + L2 + L1',
-   cards:['買','禮物','想','送','個','生日','明天'],
-   sents:[['我想送她一個禮物。','I’d like to give her a gift.'],['明天是我媽媽的生日。','Tomorrow is my mom’s birthday.'],['她是誰？她是新同學。','Who is she? She is a new classmate.']],
-   vocab:[{l:3,p:'Look and choose.',pic:'gift',ans:'禮物',w:['早飯','圖書館','同學']},
-          {l:3,p:'Look and choose.',pic:'give',ans:'送',w:['吃','喝','做飯']},
-          {l:3,p:'Look and choose.',pic:'buy',ans:'買',w:['吃','睡覺','回家']},
-          {l:2,p:'Listen and choose the picture.',say:'生日',pics:true,ans:'cake',w:['bed:am','todo','school']}],
-   mc:[{l:3,p:'Choose the best answer.',stem:'「你想送朋友什麼？」',ans:'我想送她一個禮物。',w:['我是一個禮物。','我的朋友很禮物。','我想送什麼。']},
-       {l:3,p:'Choose the correct sentence.',ans:'我想送她一個禮物。',w:['我想送一個禮物她。','我送想她一個禮物。','一個禮物她我想送。']},
-       {l:1,p:'Choose the best answer.',stem:'「她是誰？」',ans:'她是新同學。',w:['她叫新同學。','她很新同學。','她是誰同學。']}],
-   order:[{l:3,g:'送 + person + thing',t:['我','想','送','媽媽','一個禮物'],a:['我想送媽媽一個禮物','媽媽想送我一個禮物'],end:'。'},
-          {l:2,g:'L2 · 的',t:['明天','是','我媽媽','的','生日'],a:['明天是我媽媽的生日','我媽媽的生日是明天'],end:'。'}],
-   reading:{text:'明天是宜文的生日。友美想送宜文一個禮物。她今天下午四點去買禮物。',
-     qs:[{l:2,p:'True or False?',stem:'今天是宜文的生日。',ans:F,w:[T]},
-         {l:2,p:'Read and answer.',stem:'友美幾點去買禮物？',ans:'下午四點',w:['上午四點','晚上六點','下午一點']}]},
-   listen:{qs:[{l:3,p:'Listen and choose the picture.',say:'我想買一個禮物。',pics:true,ans:'gift',w:['pan','school','bed:pm']},
-               {l:1,p:'Listen and choose the best answer.',say:'她叫什麼名字？',ans:'她叫友美。',w:['她姓名字。','她很友美。','她是日本人。']}]},
-   speak:{lines:['我想送她一個禮物。','明天是我媽媽的生日。'],ask:'你想送朋友什麼禮物？'} },
+ /* Day 1：明天是友美的生日，我想送她一個禮物。 */
+ { title:'L3 Dialogue 1 (Line 1) + L2',
+   cards:['明天','生日','想','送','個','禮物','什麼'],
+   sents:[['明天是友美的生日。','Tomorrow is Youmei’s birthday.'],['我想送她一個禮物。','I’d like to give her a gift.'],['你想送她什麼禮物？','What gift would you like to give her?']],
+   vocab:[{l:3,p:'Look and choose.',pic:'gift',ans:'禮物',w:['學校','明天','媽媽']},
+          {l:3,p:'Look and choose.',pic:'give',ans:'送',w:['想','吃','看']},
+          {l:2,p:'Listen and choose the word.',say:'生日',ans:'生日',w:['星期','禮物','什麼']},
+          {l:2,p:'Listen and choose the word.',say:'明天',ans:'明天',w:['今天','昨天','生日']}],
+   mc:[{l:3,p:'Look and choose.',pic:'want',ans:'他想買一個禮物。',w:['他想買一本書。','他想吃水果。','他想喝茶。']},
+       {l:3,p:'Choose the best answer.',stem:'「明天是誰的生日？」',ans:'明天是友美的生日。',w:['我想送她一個禮物。','明天是星期五。','友美是我的同學。']}],
+   order:[{g:'L3 Dialogue 1',t:['明天','是','友美','的','生日'],a:['明天是友美的生日','友美的生日是明天'],end:'。'}],
+   reading:{text:'我叫宜文。十二月二十七號是我朋友友美的生日。我想送她一個禮物。',
+     qs:[{l:2,p:'True or False?',stem:'友美的生日是十月二十七號。',ans:F,w:[T]},
+         {l:3,p:'Read and answer.',stem:'宜文想送誰禮物？',ans:'友美',w:['中明','媽媽','爸爸']}]},
+   listen:{qs:[{l:2,p:'Listen and choose the picture.',say:'我的生日是八月十二號。',pics:true,ans:'cal:8:12',w:['cal:12:8','cal:8:2','cal:10:12']},
+               {l:3,p:'Listen and answer.',say:'明天是我媽媽的生日。我想送她一個禮物。',stem:'他想送誰禮物？',ans:'媽媽',w:['爸爸','朋友','同學']}]},
+   speak:{lines:['明天是友美的生日。','我想送她一個禮物。'],ask:'你的生日是幾月幾號？'} },
 
- /* Day 2：L3 生詞②（6–9、15、16） */
- { title:'L3 New Words (2) + L2 + L1',
-   cards:['看','書','中文','英文','兩','本','星期','圖書館'],
-   sents:[['我想買兩本中文書。','I’d like to buy two Chinese books.'],['我星期六早上去圖書館。','I’m going to the library on Saturday morning.'],['你是哪國人？','What country are you from?']],
-   vocab:[{l:3,p:'Look and choose.',pic:'read',ans:'看書',w:['買書','做飯','睡覺']},
-          {l:3,p:'Look and choose.',pic:'book:zh:2',ans:'兩本中文書',w:['一本中文書','兩本英文書','三本中文書']},
-          {l:3,p:'Listen and choose the picture.',say:'三本英文書',pics:true,ans:'book:en:3',w:['book:en:2','book:zh:3','book:zh:2']},
-          {l:2,p:'Look and choose.',pic:'books',ans:'圖書館',w:['家','生日','早飯']}],
-   mc:[{l:3,p:'Choose the correct sentence.',ans:'我有兩本英文書。',w:['我有二本英文書。','我有兩英文書。','我有英文書兩本嗎。']},
-       {l:2,p:'Choose the best answer.',stem:'「今天星期幾？」',ans:'今天星期五。',w:['今天五點。','今天五月。','今天五號。']},
-       {l:1,p:'Choose the best answer.',stem:'「你是哪國人？」',ans:'我是印尼人。',w:['我叫印尼人。','我很印尼人。','我是哪國人。']}],
-   order:[{l:3,g:'Number + 本 + 書',t:['你','有','幾本','中文書'],a:['你有幾本中文書'],end:'？'},
-          {l:2,g:'L2 · Time + V',t:['我','星期六','早上','去','圖書館'],a:['我星期六早上去圖書館','星期六早上我去圖書館','星期六我早上去圖書館'],end:'。'}],
-   reading:{table:{cap:'宜文的書',rows:[['中文書','兩本','book:zh:2'],['英文書','四本','book:en:4']]},
-     qs:[{l:3,p:'Read and answer.',stem:'宜文有幾本中文書？',ans:'兩本',w:['一本','三本','四本']},
-         {l:3,p:'True or False?',stem:'宜文有五本英文書。',ans:F,w:[T]}]},
-   listen:{qs:[{l:2,p:'Listen and answer.',say:'我星期三下午去圖書館。',stem:'他星期幾去圖書館？',ans:'星期三',w:['星期四','星期六','星期一']},
-               {l:1,p:'Listen and choose the best answer.',say:'你喜歡喝什麼？',ans:'我喜歡喝茶。',w:['我喜歡吃水果。','我喝喜歡茶。','我是茶。']}]},
-   speak:{lines:['我想買兩本中文書。','我星期六早上去圖書館。'],ask:'你有幾本中文書？'} },
+ /* Day 2：友美愛看書，我想送她兩本中文書，你呢？ */
+ { title:'L3 Dialogue 1 (Line 2) + L1',
+   cards:['愛','看','書','中文','英文','兩','本'],
+   sents:[['友美愛看書。','Youmei loves reading.'],['我想送她兩本中文書。','I’d like to give her two Chinese books.'],['我愛看書，你呢？','I love reading. How about you?']],
+   vocab:[{l:3,p:'Look and choose.',pic:'read',ans:'看書',w:['買書','英文','做飯']},
+          {l:3,p:'Look and choose.',pic:'book:en:2',ans:'兩本英文書',w:['兩本中文書','一本英文書','三本英文書']},
+          {l:3,p:'Listen and choose the word.',say:'中文',ans:'中文',w:['英文','中午','中國']},
+          {l:3,p:'Listen and choose the word.',say:'英文書',ans:'英文書',w:['中文書','看書','英國']}],
+   mc:[{l:3,p:'Look and choose.',pic:'book:zh:2',ans:'我有兩本中文書。',w:['我有兩本英文書。','我有三本中文書。','我有兩個禮物。']},
+       {l:1,p:'Choose the best answer.',stem:'「我愛看書，你呢？」',ans:'我不愛看書。',w:['我是美國人。','你愛看書。','今天是星期六。']}],
+   order:[{g:'L3 Dialogue 1',t:['友美','愛','看','中文書'],a:['友美愛看中文書'],end:'。'}],
+   reading:{text:'宜文愛吃水果，喜歡喝茶。友美不喜歡喝茶，她愛看書。明天宜文想送友美兩本書。',
+     qs:[{l:3,p:'Read and answer.',stem:'誰愛看書？',ans:'友美',w:['宜文','中明','媽媽']},
+         {l:3,p:'Read and answer.',stem:'宜文想送友美什麼？',ans:'兩本書',w:['一本書','水果','茶']}]},
+   listen:{qs:[{l:3,p:'Listen and choose the picture.',say:'我想買三本中文書。',pics:true,ans:'book:zh:3',w:['book:en:3','book:zh:1','book:zh:2']},
+               {l:3,p:'Listen and answer.',say:'我朋友愛看英文書，不愛看中文書。我想送她一本書。',stem:'朋友愛看什麼書？',ans:'英文書',w:['中文書','中文書和英文書','她不愛看書']}]},
+   speak:{lines:['友美愛看書。','我想送她兩本中文書。'],ask:'你喜歡看什麼書？'} },
 
- /* Day 3：L3 生詞③（10–14、17、18） */
- { title:'L3 New Words (3) + L2 + L1',
-   cards:['花','朵','一些','蛋糕','蛋','大','小','忙','做飯'],
-   sents:[['我要買大蛋糕，不要買小蛋糕。','I want to buy a big cake, not a small one.'],['我今天很忙，晚上不做飯。','I’m very busy today. I’m not cooking tonight.'],['我愛吃水果，愛喝珍珠奶茶。','I love eating fruit and drinking bubble tea.']],
-   vocab:[{l:3,p:'Look and choose.',pic:'flower:1',ans:'一朵花',w:['兩朵花','一個蛋','一本書']},
-          {l:3,p:'Look and choose.',pic:'egg:1',ans:'蛋',w:['蛋糕','花','書']},
-          {l:3,p:'Listen and choose the picture.',say:'小蛋糕',pics:true,ans:'size:small',w:['size:big','egg:1','flower:1']},
-          {l:2,p:'Look and choose.',pic:'pan',ans:'做飯',w:['睡覺','看書','起床']}],
-   mc:[{l:3,p:'Look and choose.',pic:'flower:6',ans:'一些花',w:['一朵花','一些書','一些蛋']},
-       {l:3,p:'Choose the correct sentence.',ans:'我要買大蛋糕，不要買小蛋糕。',w:['我要買蛋糕大，不要買蛋糕小。','我買要大蛋糕，不買要小蛋糕。','我要大買蛋糕，不要小買蛋糕。']},
-       {l:1,p:'Choose the best answer.',stem:'「你愛吃什麼？」',ans:'我愛吃水果。',w:['我愛喝水。','我吃愛水果。','我愛什麼。']}],
-   order:[{l:3,g:'Number + 朵 + 花',t:['他','想','買','三朵','花'],a:['他想買三朵花'],end:'。'},
-          {l:2,g:'L2 · 忙',t:['我','今天','很忙，','晚上不做飯'],a:['我今天很忙，晚上不做飯','今天我很忙，晚上不做飯'],end:'。'}],
-   reading:{text:'中明早上八點吃早飯。他吃兩個蛋、一個小蛋糕，喝茶。',
-     qs:[{l:3,p:'Read and answer.',stem:'中明吃幾個蛋？',ans:'兩個',w:['一個','三個','八個']},
-         {l:2,p:'True or False?',stem:'中明早上七點吃早飯。',ans:F,w:[T]}]},
-   listen:{qs:[{l:2,p:'Listen and choose the picture.',say:'我今天很忙。',pics:true,ans:'todo',w:['battery','cake','bed:pm']},
-               {l:1,p:'Listen and choose the best answer.',say:'你愛喝什麼？',ans:'我愛喝珍珠奶茶。',w:['我愛吃水果。','我是珍珠奶茶。','我喝愛珍珠奶茶。']}]},
-   speak:{lines:['我要買大蛋糕，不要買小蛋糕。','我今天很忙，晚上不做飯。'],ask:'你早飯喜歡吃什麼？'} },
+ /* Day 3：我想買一些花和一個大蛋糕。 */
+ { title:'L3 Dialogue 1 (Line 3) + L2',
+   cards:['買','一些','花','和','大','小','蛋糕'],
+   sents:[['我想買一些花。','I’d like to buy some flowers.'],['我想買一個大蛋糕。','I’d like to buy a big cake.'],['我想買一些花和一個大蛋糕。','I’d like to buy some flowers and a big cake.']],
+   vocab:[{l:3,p:'Look and choose.',pic:'flower:6',ans:'一些花',w:['一朵花','一些書','一些水果']},
+          {l:3,p:'Look and choose.',pic:'size:small',ans:'小蛋糕',w:['大蛋糕','小花','大花']},
+          {l:3,p:'Listen and choose the word.',say:'蛋糕',ans:'蛋糕',w:['蛋','生日','水果']},
+          {l:3,p:'Listen and choose the word.',say:'買花',ans:'買花',w:['買書','送花','看書']}],
+   mc:[{l:3,p:'Look and choose.',pic:'flower:5+size:big',ans:'我想買一些花和一個大蛋糕。',w:['我想買一些花和一個小蛋糕。','我想買一朵花和一個大蛋糕。','我想買一些書和一個大蛋糕。']},
+       {l:2,p:'Look and choose.',pic:'clock:12:00:PM+bowl',ans:'吃午飯',w:['吃早飯','吃晚飯','吃蛋糕']}],
+   order:[{g:'L3 Dialogue 1',t:['我','想買','一些花','和','一個大蛋糕'],a:['我想買一些花和一個大蛋糕','我想買一個大蛋糕和一些花'],end:'。'}],
+   reading:{text:'今天是中明的生日。他早飯吃一個蛋，午飯吃水果，晚飯想吃大蛋糕。',
+     qs:[{l:2,p:'Read and answer.',stem:'中明早飯吃什麼？',ans:'一個蛋',w:['兩個蛋','水果','大蛋糕']},
+         {l:3,p:'True or False?',stem:'中明晚飯想吃小蛋糕。',ans:F,w:[T]}]},
+   listen:{qs:[{l:3,p:'Listen and choose the picture.',say:'我想買一個小蛋糕。',pics:true,ans:'size:small',w:['size:big','flower:1','egg:1']},
+               {l:3,p:'Listen and answer.',say:'明天是媽媽的生日。我想買一些花和一本書。',stem:'他想買什麼？',ans:'花和書',w:['花和蛋糕','蛋糕和書','花和水果']}]},
+   speak:{lines:['我想買一些花。','我想買一個大蛋糕。'],ask:'你今天想買什麼？'} },
 
- /* Day 4：複習①② */
- { title:'L3 Words (1)(2) Review + L2 + L1',
-   cards:['買','送','看','書','兩','本','幾點','回家'],
-   sents:[['友美愛看書，我想送她兩本中文書。','Youmei loves reading. I’d like to give her two Chinese books.'],['你今天幾點回家？','What time are you going home today?'],['請問你叫什麼名字？','May I ask your name?']],
-   vocab:[{l:3,p:'Look and choose.',pic:'buy',ans:'買',w:['看','喝','起床']},
-          {l:3,p:'Look and choose.',pic:'give',ans:'送',w:['看','吃','睡覺']},
-          {l:3,p:'Listen and choose the picture.',say:'兩本中文書',pics:true,ans:'book:zh:2',w:['book:en:2','book:zh:1','book:zh:3']},
-          {l:2,p:'Look and choose.',pic:'house',ans:'回家',w:['去學校','去圖書館','上課']}],
-   mc:[{l:3,p:'Choose the best answer.',stem:'「你想買什麼書？」',ans:'我想買中文書。',w:['我想買水果。','我買想書。','我有兩本。']},
-       {l:2,p:'What time is it?',pic:'clock:5:30:PM',stem:'現在幾點？',ans:'下午五點三十分',w:['上午五點三十分','下午五點十三分','下午三點五十分']},
-       {l:1,p:'Choose the best answer.',stem:'「請問你叫什麼名字？」',ans:'我叫李中明。',w:['我姓李中明。','我是什麼名字。','我叫台灣人。']}],
-   order:[{l:3,g:'送 + person + thing',t:['我','想','送','她','兩本書'],a:['我想送她兩本書','她想送我兩本書'],end:'。'},
-          {l:2,g:'L2 · Time + V',t:['你','今天','幾點','回家'],a:['你今天幾點回家','今天你幾點回家'],end:'？'}],
-   reading:{text:'友美愛看書。她有五本中文書、兩本英文書。明天是友美的生日，宜文想送她一本英文書。',
-     qs:[{l:3,p:'Read and answer.',stem:'宜文想送友美什麼？',ans:'一本英文書',w:['兩本英文書','一本中文書','五本中文書']},
-         {l:3,p:'True or False?',stem:'友美很喜歡看書。',ans:T,w:[F]}]},
-   listen:{qs:[{l:2,p:'Listen and choose the picture.',say:'我晚上七點回家。',pics:true,ans:'clock:7:00:PM+house',w:['clock:7:00:AM+house','clock:10:00:PM+house','clock:7:00:PM+school']},
-               {l:1,p:'Listen and choose the best answer.',say:'他是哪國人？',ans:'他是台灣人。',w:['我是台灣人。','他叫台灣。','他很台灣人。']}]},
-   speak:{lines:['友美愛看書，我想送她兩本中文書。','你今天幾點回家？'],ask:'你的朋友叫什麼名字？他是哪國人？'} },
+ /* Day 4：好啊，我們一起去買，好不好？沒問題。 */
+ { title:'L3 Dialogue 1 (Line 4) + L2',
+   cards:['一起','去','和','啊','好不好','沒問題'],
+   sents:[['我們一起去買，好不好？','Let’s go buy them together, okay?'],['好啊，沒問題。','Okay, no problem.'],['我週末和朋友一起去圖書館。','I go to the library with my friend on weekends.']],
+   vocab:[{l:2,p:'Look and choose.',pic:'books',ans:'圖書館',w:['學校','家','禮物']},
+          {l:2,p:'Look and choose.',pic:'weekend',ans:'週末',w:['明天','生日','星期一']},
+          {l:3,p:'Listen and choose the word.',say:'一起',ans:'一起',w:['一些','一個','星期']},
+          {l:2,p:'Listen and choose the word.',say:'沒問題',ans:'沒問題',w:['沒有','問題','不客氣']}],
+   mc:[{l:3,p:'Look and choose.',pic:'together+books',ans:'他們一起去圖書館。',w:['他們一起回家。','他們一起吃飯。','他們一起買花。']},
+       {l:3,p:'Choose the best answer.',stem:'「我們一起去買，好不好？」',ans:'好啊，沒問題。',w:['謝謝你。','我很好。','不客氣。']}],
+   order:[{g:'L3 Dialogue 1',t:['我們','一起','去','買禮物，','好不好'],a:['我們一起去買禮物，好不好'],end:'？'}],
+   reading:{text:'星期六是友美的生日。宜文和中明星期五下午一起去買禮物。他們想買花和蛋糕。',
+     qs:[{l:2,p:'Read and answer.',stem:'他們星期幾去買禮物？',ans:'星期五',w:['星期四','星期六','星期日']},
+         {l:3,p:'True or False?',stem:'宜文和友美一起去買禮物。',ans:F,w:[T]}]},
+   listen:{qs:[{l:3,p:'Listen and choose the picture.',say:'我和朋友一起回家。',pics:true,ans:'together+house',w:['together+books','together+school','together+bowl']},
+               {l:3,p:'Listen and answer.',say:'星期六我和媽媽一起去圖書館。星期日我和朋友一起做飯。',stem:'他星期日和誰一起做飯？',ans:'朋友',w:['媽媽','爸爸','同學']}]},
+   speak:{lines:['我們一起去買，好不好？','好啊，沒問題。'],ask:'你週末和誰一起吃飯？'} },
 
- /* Day 5：複習③ */
- { title:'L3 Words (3) Review + L2 + L1',
-   cards:['花','朵','一些','大','小','蛋糕','週末','要'],
-   sents:[['我想送媽媽一些花。','I’d like to give my mom some flowers.'],['你週末要不要來我家？','Do you want to come to my house on the weekend?'],['你喜歡台灣嗎？','Do you like Taiwan?']],
-   vocab:[{l:3,p:'Look and choose.',pic:'flower:3',ans:'三朵花',w:['一朵花','三本書','三個蛋']},
-          {l:3,p:'Look and choose.',pic:'size:big',ans:'大蛋糕',w:['小蛋糕','大花','小花']},
-          {l:3,p:'Listen and choose the picture.',say:'一些花',pics:true,ans:'flower:6',w:['flower:1','egg:6','gift:3']},
-          {l:2,p:'Look and choose.',pic:'weekend',ans:'週末',w:['星期一','生日','晚上']}],
-   mc:[{l:3,p:'Choose the correct sentence.',ans:'我想送媽媽一些花。',w:['我想送一些花媽媽。','我送想媽媽一些花。','我一些花想送媽媽。']},
-       {l:2,p:'Choose the best answer.',stem:'「你週末要不要來我家？」',ans:'好啊，沒問題。',w:['不客氣。','我週末是你家。','我要不要來。']},
-       {l:1,p:'Choose the best answer.',stem:'「你喜歡台灣嗎？」',ans:'我很喜歡台灣。',w:['我很台灣。','我喜歡嗎。','我是台灣。']}],
-   order:[{l:3,g:'Number + 個 + N',t:['宜文','想','買','一個','大蛋糕'],a:['宜文想買一個大蛋糕'],end:'。'},
-          {l:2,g:'L2 · 要',t:['你','週末','要','做什麼'],a:['你週末要做什麼','週末你要做什麼'],end:'？'}],
-   reading:{table:{cap:'友美要買什麼？',rows:[['花','五朵','flower:5'],['蛋','十個','egg:10'],['小蛋糕','兩個','size:small']]},
-     qs:[{l:3,p:'Read and answer.',stem:'友美要買幾朵花？',ans:'五朵',w:['兩朵','三朵','十朵']},
-         {l:3,p:'True or False?',stem:'友美要買兩個大蛋糕。',ans:F,w:[T]}]},
-   listen:{qs:[{l:2,p:'Listen and answer.',say:'我週末要去朋友家。',stem:'他週末要做什麼？',ans:'去朋友家',w:['去圖書館','去學校','回家做飯']},
-               {l:1,p:'Listen and choose the best answer.',say:'你喜歡吃水果嗎？',ans:'我很喜歡吃水果。',w:['我喜歡喝茶。','我是水果。','我吃喜歡水果。']}]},
-   speak:{lines:['我想送媽媽一些花。','你週末要不要來我家？'],ask:'你有幾個台灣朋友？'} },
+ /* Day 5：整課課文 */
+ { title:'L3 Dialogue 1 (All) + L2',
+   cards:['個','本','朵','兩','一些','蛋'],
+   sents:[['友美愛看書，我想送她兩本中文書，你呢？','Youmei loves reading. I’d like to give her two Chinese books. How about you?'],['我想買一些花和一個大蛋糕。','I’d like to buy some flowers and a big cake.'],['好啊，我們一起去買，好不好？','Okay, let’s go buy them together, okay?']],
+   vocab:[{l:3,p:'Look and choose.',pic:'flower:2',ans:'兩朵花',w:['一朵花','兩本書','兩個蛋']},
+          {l:3,p:'Look and choose.',pic:'egg:5',ans:'五個蛋',w:['兩個蛋','五朵花','五個蛋糕']},
+          {l:3,p:'Listen and choose the words.',say:'四本書',ans:'四本書',w:['十本書','四朵花','四個蛋']},
+          {l:3,p:'Listen and choose the words.',say:'兩個禮物',ans:'兩個禮物',w:['一個禮物','兩個蛋糕','兩本書']}],
+   mc:[{l:3,p:'Look and choose.',pic:'book:zh:2+flower:3',ans:'兩本書和三朵花',w:['三本書和兩朵花','兩本書和三個蛋','兩個禮物和三朵花']},
+       {l:3,p:'Choose the best answer.',stem:'「你想送她什麼禮物？」',ans:'我想送她兩本書。',w:['明天是她的生日。','她是我的朋友。','我們一起去學校。']}],
+   order:[{g:'L3 Dialogue 1',t:['宜文','想買','兩本','中文書'],a:['宜文想買兩本中文書'],end:'。'}],
+   reading:{text:'明天是友美的生日。友美愛看書，宜文想送她兩本中文書。中明想買一些花和一個大蛋糕。他們想一起去買。',
+     qs:[{l:3,p:'Read and answer.',stem:'宜文想送友美什麼？',ans:'兩本中文書',w:['兩本英文書','一些花','一個大蛋糕']},
+         {l:3,p:'True or False?',stem:'中明想買花和蛋糕。',ans:T,w:[F]}]},
+   listen:{qs:[{l:2,p:'Listen and choose the picture.',say:'我們下午三點去買禮物。',pics:true,ans:'clock:3:00:PM+buy',w:['clock:10:00:AM+buy','clock:5:00:PM+buy','clock:3:00:PM+house']},
+               {l:3,p:'Listen and answer.',say:'星期四是中明的生日。我想買六個蛋，做一個大蛋糕。',stem:'他想買幾個蛋？',ans:'六個',w:['一個','四個','九個']}]},
+   speak:{lines:['我想送她兩本中文書，你呢？','我想買一些花和一個大蛋糕。'],ask:'朋友的生日，你想送什麼？'} },
 
  /* Day 6：L1～L3 總複習 */
  { title:'L1–L3 Review',
-   cards:['想','禮物','個','中文','英文','蛋','生日','晚上'],
-   sents:[['明天是他的生日，我想買一個大蛋糕。','Tomorrow is his birthday. I’d like to buy a big cake.'],['我晚上六點回家吃飯。','I’m going home to eat at 6:00 p.m.'],['我是印尼人，你呢？','I’m Indonesian. And you?']],
-   vocab:[{l:3,p:'Look and choose.',pic:'gift:3',ans:'三個禮物',w:['兩個禮物','三本書','三朵花']},
-          {l:3,p:'Look and choose.',pic:'egg:2',ans:'兩個蛋',w:['三個蛋','兩個蛋糕','兩朵花']},
-          {l:2,p:'Look and choose.',pic:'moon',ans:'晚上',w:['早上','中午','下午']},
-          {l:2,p:'Listen and choose the picture.',say:'我的生日是九月十號。',pics:true,ans:'cal:9:10',w:['cal:10:9','cal:9:20','cal:6:10']}],
-   mc:[{l:3,p:'Choose the correct sentence.',ans:'你有幾本英文書？',w:['你有幾本英文書嗎？','你有幾英文書？','你幾本有英文書？']},
-       {l:2,p:'Choose the best answer.',stem:'「你的生日是幾月幾號？」',ans:'五月二十號。',w:['星期五。','二十歲。','五點二十分。']},
-       {l:1,p:'Choose the best answer.',stem:'「我是印尼人，你呢？」',ans:'我是台灣人。',w:['你是印尼人。','我呢台灣人。','我叫什麼名字。']}],
-   order:[{l:3,g:'送 + person + thing',t:['我','想','送','他','一本','英文書'],a:['我想送他一本英文書','他想送我一本英文書'],end:'。'},
-          {l:2,g:'L2 · Time + V',t:['我','晚上','六點','回家','吃飯'],a:['我晚上六點回家吃飯','晚上六點我回家吃飯'],end:'。'}],
-   reading:{text:'大家好！我叫安娜，我是美國人。星期六是我朋友的生日，我想送她兩本中文書。',
-     qs:[{l:1,p:'Read and answer.',stem:'安娜是哪國人？',ans:'美國人',w:['台灣人','日本人','印尼人']},
-         {l:3,p:'Read and answer.',stem:'安娜想送朋友什麼？',ans:'兩本中文書',w:['兩本英文書','一本中文書','兩個蛋糕']}]},
-   listen:{text:'大家好！我姓王，叫宜文。明天是中明的生日，我想送他一個大蛋糕。我明天晚上七點去中明家。',
-     qs:[{l:1,p:'Listen and answer.',stem:'她叫什麼名字？',ans:'王宜文',w:['李宜文','王中明','王友美']},
-         {l:2,p:'Listen and answer.',stem:'她幾點去中明家？',ans:'晚上七點',w:['早上七點','晚上十點','下午一點']}]},
-   speak:{lines:['明天是他的生日，我想買一個大蛋糕。','我晚上六點回家吃飯。'],ask:'你的生日是幾月幾號？你喜歡什麼禮物？'} }
+   cards:['買','送','看','書','花','和','一起','禮物'],
+   sents:[['明天是友美的生日，我想送她一個禮物。','Tomorrow is Youmei’s birthday. I’d like to give her a gift.'],['好啊，我們一起去買，好不好？','Okay, let’s go buy it together, okay?'],['你的生日是幾月幾號？','When is your birthday?']],
+   vocab:[{l:3,p:'Look and choose.',pic:'buy',ans:'買',w:['送','看','吃']},
+          {l:3,p:'Look and choose.',pic:'flower:1',ans:'花',w:['書','蛋','茶']},
+          {l:3,p:'Listen and choose the word.',say:'禮物',ans:'禮物',w:['水果','一起','你好']},
+          {l:1,p:'Listen and choose the word.',say:'朋友',ans:'朋友',w:['水果','學校','漂亮']}],
+   mc:[{l:3,p:'Look and choose.',pic:'give',ans:'他送朋友禮物。',w:['他和朋友吃飯。','他想買蛋糕。','他愛看書。']},
+       {l:1,p:'Choose the best answer.',stem:'「你叫什麼名字？」',ans:'我叫王友美。',w:['我是台灣人。','我愛看書。','我很好。']}],
+   order:[{g:'L3 Dialogue 1',t:['我','和','朋友','一起','去圖書館'],a:['我和朋友一起去圖書館','朋友和我一起去圖書館'],end:'。'}],
+   reading:{text:'大家好！我叫安娜，我是英國人。我愛看書，週末和朋友一起去圖書館。我的生日是三月八號。',
+     qs:[{l:3,p:'Read and answer.',stem:'安娜週末和誰一起去圖書館？',ans:'朋友',w:['媽媽','同學','家人']},
+         {l:2,p:'Read and answer.',stem:'安娜的生日是幾月幾號？',ans:'三月八號',w:['八月三號','三月十八號','五月八號']}]},
+   listen:{qs:[{l:2,p:'Listen and choose the picture.',say:'我早上七點起床。',pics:true,ans:'clock:7:00:AM+bed:am',w:['clock:7:00:PM+bed:pm','clock:7:00:AM+bowl','clock:11:00:AM+bed:am']},
+               {l:3,p:'Listen and answer.',say:'今天是爸爸的生日。爸爸不愛吃蛋糕，他愛喝茶。我想送他一些茶。',stem:'他想送爸爸什麼？',ans:'茶',w:['蛋糕','花','書']}]},
+   speak:{lines:['明天是友美的生日，我想送她一個禮物。','好啊，我們一起去買，好不好？'],ask:'媽媽的生日，你想送她什麼？'} }
 ];
 
 /* ================= 圖（畫在網站裡，不用圖檔） ================= */
@@ -363,6 +352,8 @@ function iconArt(kind,ox,arg){
     case 'buy':return g(`<path d="M${X(38)} 92 H${X(162)} L${X(172)} 190 H${X(28)} Z" fill="#2E9E6B"/><path d="M${X(70)} 92 C${X(70)} 34 ${X(130)} 34 ${X(130)} 92" fill="none" stroke="#1F6E4A" stroke-width="8"/><circle cx="${X(100)}" cy="142" r="30" fill="#F7B731"/><text x="${X(100)}" y="156" text-anchor="middle" font-size="40" font-weight="800" fill="#7A5200" font-family="system-ui,sans-serif">$</text>`);
     case 'give':{const person=(x,c)=>`<circle cx="${X(x)}" cy="66" r="20" fill="#F3C9A0"/><path d="M${X(x-26)} 180 V120 Q${X(x-26)} 92 ${X(x)} 92 Q${X(x+26)} 92 ${X(x+26)} 120 V180 Z" fill="${c}"/>`;
       return g(person(34,'#4A90C8')+person(166,'#E07A31')+`<line x1="${X(50)}" y1="122" x2="${X(80)}" y2="132" stroke="#F3C9A0" stroke-width="9" stroke-linecap="round"/><rect x="${X(80)}" y="106" width="34" height="30" rx="3" fill="#E03C31"/><rect x="${X(94)}" y="106" width="6" height="30" fill="#F7B731"/><path d="M${X(97)} 106 C${X(80)} 88 ${X(76)} 106 ${X(97)} 106 C${X(114)} 88 ${X(118)} 106 ${X(97)} 106" fill="none" stroke="#F7B731" stroke-width="4"/><path d="M${X(72)} 60 H${X(122)} M${X(110)} 48 L${X(124)} 60 L${X(110)} 72" fill="none" stroke="${INKC}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`);}
+    case 'together':{const p=(x,c,h)=>`<path d="M${X(x-30)} 200 V136 Q${X(x-30)} 104 ${X(x)} 104 Q${X(x+30)} 104 ${X(x+30)} 136 V200 Z" fill="${c}"/><circle cx="${X(x)}" cy="72" r="26" fill="#F3C9A0"/><path d="M${X(x-26)} 70 Q${X(x-24)} 40 ${X(x)} 40 Q${X(x+24)} 40 ${X(x+26)} 70 Q${X(x)} 50 ${X(x-26)} 70" fill="${h}"/><circle cx="${X(x-9)}" cy="74" r="3" fill="${INKC}"/><circle cx="${X(x+9)}" cy="74" r="3" fill="${INKC}"/><path d="M${X(x-8)} 84 Q${X(x)} 92 ${X(x+8)} 84" fill="none" stroke="${INKC}" stroke-width="3" stroke-linecap="round"/>`;
+      return g(p(62,'#4A90C8','#4B3527')+p(138,'#E07A31','#26335F')+`<circle cx="${X(100)}" cy="164" r="10" fill="#F3C9A0"/>`);}
     case 'want':return g(`<circle cx="${X(52)}" cy="126" r="26" fill="#F3C9A0"/><path d="M${X(16)} 212 Q${X(16)} 160 ${X(52)} 160 Q${X(88)} 160 ${X(88)} 212 Z" fill="#4A90C8"/><circle cx="${X(82)}" cy="104" r="5" fill="#fff" stroke="#9AA" stroke-width="3"/><circle cx="${X(94)}" cy="90" r="8" fill="#fff" stroke="#9AA" stroke-width="3"/><ellipse cx="${X(132)}" cy="54" rx="58" ry="42" fill="#fff" stroke="#9AA" stroke-width="4"/><rect x="${X(114)}" y="48" width="38" height="30" rx="3" fill="#E03C31"/><rect x="${X(130)}" y="48" width="6" height="30" fill="#F7B731"/><path d="M${X(133)} 48 C${X(112)} 26 ${X(108)} 48 ${X(133)} 48 C${X(154)} 26 ${X(158)} 48 ${X(133)} 48" fill="none" stroke="#F7B731" stroke-width="5"/>`);
     case 'read':return g(`<circle cx="${X(100)}" cy="62" r="34" fill="#F3C9A0"/><path d="M${X(66)} 58 Q${X(70)} 22 ${X(100)} 24 Q${X(130)} 22 ${X(134)} 58 Q${X(118)} 42 ${X(100)} 44 Q${X(82)} 42 ${X(66)} 58" fill="#4B3527"/><circle cx="${X(88)}" cy="68" r="3.5" fill="${INKC}"/><circle cx="${X(112)}" cy="68" r="3.5" fill="${INKC}"/><path d="M${X(38)} 200 Q${X(38)} 102 ${X(100)} 102 Q${X(162)} 102 ${X(162)} 200 Z" fill="#2E9E6B"/><path d="M${X(100)} 128 L${X(40)} 112 V176 L${X(100)} 192 L${X(160)} 176 V112 Z" fill="#E03C31"/><path d="M${X(100)} 128 V192" stroke="#A82A22" stroke-width="4"/><circle cx="${X(40)}" cy="150" r="9" fill="#F3C9A0"/><circle cx="${X(160)}" cy="150" r="9" fill="#F3C9A0"/>`);
     case 'battery':return g(`<rect x="${X(30)}" y="70" width="128" height="72" rx="10" fill="none" stroke="${INKC}" stroke-width="7"/><rect x="${X(158)}" y="92" width="14" height="28" rx="3" fill="${INKC}"/><rect x="${X(40)}" y="80" width="22" height="52" rx="4" fill="#E03C31"/>`);
@@ -526,7 +517,7 @@ function renderCards(){
   paint();
 }
 
-/* ================= 1–5. 題目（每天 4＋3＋2＋2＋2 題） ================= */
+/* ================= 1–5. 題目（每天 4＋2＋1＋2＋2＝11 題） ================= */
 function vocabQs(){return DAYS[S.day].vocab.map(x=>Object.assign({type:'mc',sec:'生詞'},x))}
 function sectionQs(step){
   const D=DAYS[S.day];
